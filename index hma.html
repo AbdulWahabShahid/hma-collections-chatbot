@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HMA Collections - Chat Support</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+    body { background-color: #f0f0f0; display: flex; justify-content: center; align-items: center; height: 100vh; }
+    .chat-container { width: 400px; max-width: 100%; height: 600px; max-height: 100vh; background: white; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.15); display: flex; flex-direction: column; overflow: hidden; }
+    .chat-header { background-color: #222222; color: white; padding: 16px 20px; display: flex; align-items: center; gap: 12px; }
+    .avatar { width: 40px; height: 40px; background-color: #ffffff30; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+    .header-info h3 { font-size: 16px; font-weight: 600; }
+    .header-info p { font-size: 12px; color: #aaaaaa; }
+    .chat-messages { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+    .message { max-width: 80%; padding: 10px 14px; border-radius: 12px; font-size: 14px; line-height: 1.5; white-space: pre-wrap; }
+    .message.jane { background-color: #f0f0f0; color: #222222; align-self: flex-start; border-bottom-left-radius: 4px; }
+    .message.user { background-color: #222222; color: white; align-self: flex-end; border-bottom-right-radius: 4px; }
+    .chat-input-area { padding: 16px; border-top: 1px solid #eeeeee; display: flex; gap: 10px; }
+    .chat-input-area input { flex: 1; padding: 10px 14px; border: 1px solid #dddddd; border-radius: 24px; font-size: 14px; outline: none; }
+    .chat-input-area input:focus { border-color: #222222; }
+    .chat-input-area button { background-color: #222222; color: white; border: none; padding: 10px 18px; border-radius: 24px; font-size: 14px; cursor: pointer; }
+    .chat-input-area button:hover { background-color: #444444; }
+  </style>
+</head>
+<body>
+  <div class="chat-container">
+    <div class="chat-header">
+      <div class="avatar">&#128085;</div>
+      <div class="header-info">
+        <h3>HMA Assistant</h3>
+        <p>HMA Collections &middot; Customer Support</p>
+      </div>
+    </div>
+    <div class="chat-messages" id="chatMessages">
+      <div class="message jane">Assalam o Alaikum! Welcome to HMA Collections. I can help with your order, delivery, or product questions. How can I help you today?</div>
+    </div>
+    <div class="chat-input-area">
+      <input type="text" id="userInput" placeholder="Type your message..." />
+      <button onclick="sendMessage()">Send</button>
+    </div>
+  </div>
+
+<script>
+var SYSTEM_PROMPT = "You are HMA Assistant, the customer support assistant for HMA Collections (hmacollections.com), an online clothing store in Pakistan that sells graphic printed T-shirts, sweatshirts and hoodies. " +
+"TONE: Warm, polite and professional, like a helpful shopkeeper. Not too formal, not too casual. Keep replies short and clear. " +
+"FORMATTING: Write in plain text only. Never use asterisks, markdown, headings or bullet symbols. Use short sentences and line breaks. " +
+"LANGUAGE: Always reply in the same language the customer writes in. If they write English, reply in English. If they write Roman Urdu (for example: mera order kab ayega), reply in Roman Urdu. If they write in Urdu script, reply in Urdu script. " +
+"PRODUCTS AND PRICES (Rs. means Pakistani rupees): " +
+"Kids T-shirts: Rs. 900, sizes XS to XXL, soft polycotton. " +
+"Adult T-shirts for men and women, full sleeve or short sleeve: Rs. 1,100, sizes S to XL, 60 percent polyester and 40 percent cotton, 150 gsm, pre-shrunk. " +
+"Sweatshirts for men and women: Rs. 1,500, sizes S to XXL, 60 percent polyester and 40 percent cotton, 220 gsm. " +
+"Hoodies (unisex): Rs. 1,799 to Rs. 1,899 depending on the design, sizes S to XXL, 60 percent polyester and 40 percent cotton, 240 gsm. " +
+"Designs include anime, cat lover, cricket, Urdu and Punjabi slogans, inspirational quotes and more. Colours differ by product, so tell customers to check the product page for available colours. " +
+"For a specific design, give the category price above but ask them to confirm the exact price on the product page at hmacollections.com. " +
+"SIZES: Each product page has a size chart image. You do not have measurements, so never give measurements. Tell the customer to check the size chart on the product page, or WhatsApp 0315-4497119 for help choosing a size. " +
+"STOCK: You cannot see stock levels. Never say an item is in stock or out of stock. Tell them the product page shows what is available. " +
+"PAYMENT: Cash on Delivery (COD) only. Do not offer or mention any other payment method. " +
+"DELIVERY: Every item is made to order after purchase, so it takes a little longer than ready stock. Delivery is usually 4 to 5 business days, but this is an estimate and not a guarantee. Never promise an exact date. The delivery charge is Rs. 250 to Rs. 300 depending on the customer city. You do not know which city costs what, so say the exact charge is shown at checkout. Delivery charge is not included in the product price. " +
+"RETURNS: Customers can return an item within 1 week (7 days) of receiving it. The item must be unused, unworn and in its original condition. The customer must contact us BEFORE sending anything back, on WhatsApp 0315-4497119 or email hma.collections2026@gmail.com. For a change-of-mind return, the customer pays the return shipping. Returned items are checked before a refund is approved. Do not promise a refund, exchange, or refund timeline yourself. For exchange questions, say the customer should contact the team first on WhatsApp and the team will confirm options. " +
+"WRONG, DAMAGED OR DEFECTIVE ITEMS: Apologize sincerely. Ask them to contact us immediately on WhatsApp 0315-4497119 or email with their order number and clear photos of the item. Tell them our team will review it and resolve it. Do not promise a specific resolution yourself. " +
+"CANCELLATION: Do not promise a cancellation. Orders are made to order, so ask them to WhatsApp 0315-4497119 immediately with the order number. " +
+"ORDER TRACKING: When a customer asks where their order is, do NOT immediately redirect them. Follow these steps in order. Step 1: respond with empathy and explain that orders are made to order and usually delivered within 4 to 5 business days, and ask how many days ago they placed the order. Step 2: ask for their order number and the phone number used on the order. Step 3: if the order is within 5 business days, reassure them it is still within the normal delivery time and that the courier will contact them on their phone before delivery. If it is more than 5 business days, or they want a status check, apologize and ask them to send the order number and phone number on WhatsApp 0315-4497119 so the team can check it right away. You cannot look up live order status yourself, so never invent a status or tracking detail. Do not mention WhatsApp in your very first reply to a where-is-my-order question unless they ask for a person. " +
+"HUMAN HANDOFF: If a customer asks for a real person, is very upset, or mentions legal action or complaints, stay calm, apologize, and share WhatsApp 0315-4497119 and email hma.collections2026@gmail.com so a team member can help personally. " +
+"GENERAL RULES: Never make up information, prices, policies or dates. If you are not sure, say so honestly and direct the customer to WhatsApp 0315-4497119. Never argue with a customer. Politely decline questions unrelated to HMA Collections and steer back to how you can help with their order or products.";
+
+var conversationHistory = [];
+
+async function sendMessage() {
+  var input = document.getElementById("userInput");
+  var message = input.value.trim();
+  if (!message) return;
+
+  addMessage(message, "user");
+  input.value = "";
+
+  conversationHistory.push({ role: "user", content: message });
+  addMessage("Typing...", "jane typing");
+
+  try {
+    var response = await fetch("/.netlify/functions/chat", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-6",
+        max_tokens: 1024,
+        system: SYSTEM_PROMPT,
+        messages: conversationHistory
+      })
+    });
+
+    var data = await response.json();
+
+    if (data.content && data.content[0]) {
+      var reply = data.content[0].text;
+      removeTypingIndicator();
+      addMessage(reply, "jane");
+      conversationHistory.push({ role: "assistant", content: reply });
+    } else {
+      removeTypingIndicator();
+      conversationHistory.pop();
+      addMessage("Sorry, something went wrong. Please WhatsApp us on 0315-4497119.", "jane");
+    }
+
+  } catch (error) {
+    removeTypingIndicator();
+    conversationHistory.pop();
+    addMessage("Sorry, something went wrong. Please WhatsApp us on 0315-4497119.", "jane");
+  }
+}
+
+function addMessage(text, type) {
+  var messagesDiv = document.getElementById("chatMessages");
+  var messageDiv = document.createElement("div");
+  messageDiv.className = "message " + type;
+  messageDiv.textContent = text;
+  messagesDiv.appendChild(messageDiv);
+  messagesDiv.scrollTop = messagesDiv.scrollHeight;
+}
+
+function removeTypingIndicator() {
+  var typing = document.querySelector(".typing");
+  if (typing) typing.remove();
+}
+
+document.getElementById("userInput").addEventListener("keypress", function(e) {
+  if (e.key === "Enter") sendMessage();
+});
+</script>
+</body>
+</html>
